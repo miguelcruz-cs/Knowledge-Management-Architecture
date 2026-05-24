@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Management Architecture — Miguel Cruz</title>
+<meta name="description" content="A five-component knowledge management architecture built in Notion — content taxonomy, article template, lifecycle framework, ownership model, and writing standards — that keeps any KB trustworthy over time, including for AI systems that read from it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B1623;
+    --navy-mid: #1A2B3C;
+    --navy-light: #0F2235;
+    --teal: #3AACBF;
+    --teal-dim: rgba(58,172,191,0.15);
+    --white: #FFFFFF;
+    --slate: #CBD8E4;
+    --grey: #8FA3B1;
+    --border: rgba(58,172,191,0.18);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--slate);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--teal); color: var(--navy); }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(11,22,35,0.97), rgba(11,22,35,0));
+  }
+
+  .nav-back {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--grey);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-back::before { content: '←'; font-size: 14px; }
+  .nav-back:hover { color: var(--teal); }
+
+  .nav-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--grey);
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 140px 48px 80px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(36px, 6vw, 68px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+  }
+
+  .meta-bar {
+    display: flex;
+    gap: 40px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 64px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .meta-value {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--slate);
+  }
+
+  /* CONTENT */
+  .content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 48px 80px;
+  }
+
+  .section {
+    margin-bottom: 56px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  .section p {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--slate);
+    margin-bottom: 16px;
+  }
+
+  .section p:last-child { margin-bottom: 0; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 56px 0;
+  }
+
+  /* FIVE COMPONENT GRID */
+  .component-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 40px 0;
+  }
+
+  .component-card {
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 20px;
+  }
+
+  .component-card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .component-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .component-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .component-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .component-items li {
+    font-size: 13px;
+    color: var(--slate);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .component-items li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  /* LIFECYCLE ROW */
+  .lifecycle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .lifecycle-stage {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--navy);
+    background: var(--teal);
+    padding: 5px 12px;
+    border-radius: 4px;
+  }
+
+  .lifecycle-arrow {
+    color: var(--grey);
+    font-size: 14px;
+  }
+
+  /* CADENCE TABLE */
+  .cadence-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 13px;
+  }
+
+  .cadence-table th {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cadence-table td {
+    color: var(--slate);
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(58,172,191,0.08);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .cadence-table tr:last-child td { border-bottom: none; }
+
+  .cadence-table td:nth-child(2) {
+    color: var(--teal);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .cadence-table-wrap {
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 40px 0;
+  }
+
+  .cadence-table-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* CONNECTION CALLOUT */
+  .connection-callout {
+    background: var(--teal-dim);
+    border: 1px solid rgba(58,172,191,0.3);
+    border-left: 3px solid var(--teal);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 40px 0;
+  }
+
+  .connection-callout p {
+    font-size: 14px;
+    color: var(--slate);
+    margin: 0 0 10px;
+    line-height: 1.65;
+  }
+
+  .connection-callout p:last-child { margin-bottom: 0; }
+
+  .connection-callout strong { color: var(--teal); font-weight: 600; }
+
+  .connection-callout a {
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .connection-callout a:hover { text-decoration: underline; }
+
+  /* ARTIFACT / SCREENSHOTS */
+  .artifact-section {
+    margin-bottom: 64px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s;
+  }
+
+  .artifact-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .artifact-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .artifact-sublabel {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-bottom: 20px;
+  }
+
+  .artifact-img {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .artifact-img:last-child { margin-bottom: 0; }
+
+  /* NOTION PREVIEW */
+  .notion-preview {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px 28px 24px;
+    margin: 40px 0;
+  }
+
+  .notion-preview-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 12px;
+  }
+
+  .notion-preview-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .notion-preview p {
+    font-size: 14px;
+    color: var(--grey);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .notion-features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .notion-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+
+  .notion-feature-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  /* CTAS */
+  .cta-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--teal);
+    color: var(--navy);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 13px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover {
+    background: #4DBECF;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--teal);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 13px 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(58,172,191,0.4);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--teal);
+    background: var(--teal-dim);
+    transform: translateY(-1px);
+  }
+
+  .btn-arrow { font-size: 14px; }
+
+  /* FOOTER */
+  footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 48px 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-left { font-size: 12px; color: var(--grey); opacity: 0.7; }
+  .footer-right { font-size: 12px; color: var(--grey); opacity: 0.7; }
+
+  /* RESPONSIVE */
+  @media (max-width: 680px) {
+    nav, .hero, .content { padding-left: 24px; padding-right: 24px; }
+    .hero { padding-top: 100px; }
+    .hero h1 { font-size: 34px; }
+    .component-grid { grid-template-columns: 1fr; }
+    .notion-features { grid-template-columns: 1fr; }
+    .meta-bar { gap: 20px; }
+    footer { padding: 24px; flex-direction: column; align-items: flex-start; }
+    .cadence-table th:nth-child(3),
+    .cadence-table td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="https://mpascualcruz.com" class="nav-back">Back to Portfolio</a>
+  <span class="nav-label">Case Study #5</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="hero-tag">Knowledge Management · 2026</span>
+  <h1>Knowledge Management Architecture</h1>
+  <div class="meta-bar">
+    <div class="meta-item">
+      <span class="meta-label">Category</span>
+      <span class="meta-value">Knowledge Management</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Tools Used</span>
+      <span class="meta-value">Notion, CleanShot X, Claude</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Year</span>
+      <span class="meta-value">2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="content">
+
+  <!-- CONTEXT -->
+  <div class="section">
+    <div class="section-label">Context</div>
+    <p>A knowledge base that grows without governance becomes a liability — not just for the people reading it, but for every AI system connected to it. When Notion AI answers a question, it pulls from whatever exists in the database. When a Slack bot surfaces a resolution step, it reads from whatever article is tagged as Active. When a voice agent deflects a ticket, it's only as accurate as the content it was trained on. Stale articles don't just slow down agents. They produce wrong answers at scale.</p>
+    <p>The structural problem is almost never a shortage of content — it's the absence of a lifecycle: a clear system for when articles get created, reviewed, updated, and retired. Without that, every KB eventually degrades into a document graveyard that no one maintains because no one owns it. And when AI is reading that graveyard, it doesn't know it's wrong.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- APPROACH -->
+  <div class="section">
+    <div class="section-label">Approach</div>
+    <p>Designed a knowledge management architecture with five components: a content taxonomy (tier-based categorization by audience — T1 agent, T2 specialist, internal ops), an article template (required fields for title, trigger conditions, resolution steps, escalation path, review date, owner, and channel applicability), a lifecycle framework (Draft → Review → Active → Needs Update → Archived), an ownership model (each article assigned to a subject-matter owner with distributed accountability across the team — not a single KB manager), and article writing standards (plain language, customer-problem framing, scannable structure — principles that make content usable by both humans and AI systems).</p>
+    <p>Built the full structure as a working Notion workspace with pages for each component, sample articles in different lifecycle stages, and a KB Health dashboard showing all articles by stage, owner, and last review date.</p>
+  </div>
+
+  <!-- FIVE COMPONENTS GRID -->
+  <div class="component-grid">
+    <div class="component-card">
+      <div class="component-num">01 — Content taxonomy</div>
+      <div class="component-title">Three-tier structure</div>
+      <ul class="component-items">
+        <li>T1 — Frontline agent: high-volume, self-serve resolutions</li>
+        <li>T2 — Specialist: escalation, technical, edge cases</li>
+        <li>Internal ops: SOPs, macros, team-only guides</li>
+      </ul>
+    </div>
+    <div class="component-card">
+      <div class="component-num">02 — Article template</div>
+      <div class="component-title">Required fields</div>
+      <ul class="component-items">
+        <li>Title + trigger conditions</li>
+        <li>Resolution steps (one step, one sentence)</li>
+        <li>Escalation path</li>
+        <li>Review date, owner, channel applicability</li>
+      </ul>
+    </div>
+    <div class="component-card full-width">
+      <div class="component-num">03 — Lifecycle framework</div>
+      <div class="component-title">Every article has a stage</div>
+      <div class="lifecycle-row">
+        <span class="lifecycle-stage">Draft</span>
+        <span class="lifecycle-arrow">→</span>
+        <span class="lifecycle-stage">Review</span>
+        <span class="lifecycle-arrow">→</span>
+        <span class="lifecycle-stage">Active</span>
+        <span class="lifecycle-arrow">→</span>
+        <span class="lifecycle-stage">Needs Update</span>
+        <span class="lifecycle-arrow">→</span>
+        <span class="lifecycle-stage">Archived</span>
+      </div>
+    </div>
+    <div class="component-card">
+      <div class="component-num">04 — Ownership model</div>
+      <div class="component-title">Two-tier accountability</div>
+      <ul class="component-items">
+        <li>Article owner (SME): maintains accuracy, responds to triggers</li>
+        <li>KB lead (ops): approves Active status, manages access, runs audits</li>
+        <li>Rule: anyone flags; only owner + KB lead publish to Active</li>
+      </ul>
+    </div>
+    <div class="component-card">
+      <div class="component-num">05 — Writing standards</div>
+      <div class="component-title">Six principles</div>
+      <ul class="component-items">
+        <li>Lead with the reader's problem</li>
+        <li>One step, one sentence</li>
+        <li>Write for the first time</li>
+        <li>Include what not to do</li>
+        <li>Show, don't just tell</li>
+        <li>Put a review date on every article</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- OUTCOME -->
+  <div class="section">
+    <div class="section-label">Outcome</div>
+    <p>The architecture gave the KB a spine — not just a folder structure, but a set of rules for how content moves through the system and who is accountable at each stage. Distributed ownership meant no single person became the bottleneck; maintenance became a team responsibility with carved-out time rather than a backlog that compounds.</p>
+    <p>The trigger-based review model ensured articles got updated within 48 hours of a QA flag — not at the next quarterly audit. And because AI tools like Notion AI, Slack bots, and virtual agents pull directly from this content, a well-governed KB isn't just an operational asset — it's the reliability layer that makes AI-assisted support viable. A KB no one trusts is a KB no AI should read from either.</p>
+  </div>
+
+  <!-- TRIGGER CADENCE TABLE -->
+  <div class="cadence-table-wrap">
+    <div class="cadence-table-title">Trigger-based review cadence</div>
+    <table class="cadence-table">
+      <thead>
+        <tr>
+          <th>Trigger</th>
+          <th>Window</th>
+          <th>Owner</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>QA accuracy failure flagged</td>
+          <td>48 hours</td>
+          <td>Assigned article owner</td>
+        </tr>
+        <tr>
+          <td>Product release or feature change</td>
+          <td>5 business days</td>
+          <td>SME + Support lead</td>
+        </tr>
+        <tr>
+          <td>Agent-reported gap (no article exists)</td>
+          <td>2 weeks</td>
+          <td>Support lead + SME</td>
+        </tr>
+        <tr>
+          <td>Routine freshness pass</td>
+          <td>Quarterly</td>
+          <td>All article owners</td>
+        </tr>
+        <tr>
+          <td>Full KB audit</td>
+          <td>Annually</td>
+          <td>Support Ops / Enablement lead</td>
+        </tr>
+        <tr>
+          <td>AI tool connected (Notion AI, Slack bot, voice agent)</td>
+          <td>Before go-live</td>
+          <td>KB lead + IT/Ops</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CROSS-CASE CONNECTION -->
+  <div class="connection-callout">
+    <p><strong>This case study is part of a connected system.</strong> The <strong>QA Evaluation Rubric (CS #2)</strong> generates the accuracy signals that trigger KB updates — when QA flags an article as the root cause of an accuracy failure, that triggers the Needs Update lifecycle stage. The <strong>Support Onboarding Program (CS #3)</strong> surfaces the content gaps that require new articles — new hires expose what's missing from the KB during their first 30 days. The Knowledge Management Architecture is where both signals land — and where the loop closes.</p>
+    <p>
+      <a href="https://miguelcruz-cs.github.io/Quality-Evaluation-Rubric/">View CS #2 — QA Evaluation Rubric →</a>
+      &nbsp;&nbsp;
+      <a href="https://miguelcruz-cs.github.io/Support-Onboarding-Program/">View CS #3 — Support Onboarding Program →</a>
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ARTIFACT — NOTION SCREENSHOTS -->
+  <div class="artifact-section">
+    <div class="artifact-label">The Artifact</div>
+    <div class="artifact-sublabel">Live Notion workspace · Knowledge management architecture, article database, and governance system</div>
+    <img
+      src="https://github.com/miguelcruz-cs/Knowledge-Management-Architecture/blob/main/notion-workspace-overview.png?raw=true"
+      alt="Knowledge Management Architecture — Notion workspace landing page"
+      class="artifact-img"
+    >
+    <img
+      src="https://github.com/miguelcruz-cs/Knowledge-Management-Architecture/blob/main/notion-article-database.png?raw=true"
+      alt="KB Article Database — all six views showing articles across lifecycle stages"
+      class="artifact-img"
+    >
+  </div>
+
+  <!-- NOTION WORKSPACE -->
+  <div class="notion-preview">
+    <div class="notion-preview-label">Live Workspace</div>
+    <div class="notion-preview-title">Knowledge Management Architecture — Notion</div>
+    <p>A fully operational Notion workspace built as a public template. Duplicate it into your own account to get the complete governance structure — taxonomy, article template, lifecycle stages, ownership model, writing standards, and KB Health dashboard — ready to adapt to your team's tooling.</p>
+    <div class="notion-features">
+      <div class="notion-feature">
+        <div class="notion-feature-dot"></div>
+        <span>Three-tier content taxonomy with example article types</span>
+      </div>
+      <div class="notion-feature">
+        <div class="notion-feature-dot"></div>
+        <span>Article template with all required governance fields</span>
+      </div>
+      <div class="notion-feature">
+        <div class="notion-feature-dot"></div>
+        <span>Lifecycle framework with stage definitions and criteria</span>
+      </div>
+      <div class="notion-feature">
+        <div class="notion-feature-dot"></div>
+        <span>Two-tier ownership model with access control rules</span>
+      </div>
+      <div class="notion-feature">
+        <div class="notion-feature-dot"></div>
+        <span>Six-principle writing standards guide</span>
+      </div>
+      <div class="notion-feature">
+        <div class="notion-feature-dot"></div>
+        <span>KB Health dashboard — articles by stage, owner, review date</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTAS -->
+  <div class="cta-row">
+    <a href="https://mpascualcruz.notion.site/Knowledge-Management-Architecture-Miguel-Cruz-85a0f53fb1e74904abce1d65a09119c1" target="_blank" class="btn-primary">
+      Open Notion Workspace <span class="btn-arrow">→</span>
+    </a>
+    <a href="https://github.com/miguelcruz-cs/Knowledge-Management-Architecture" target="_blank" class="btn-secondary">
+      View GitHub Repository <span class="btn-arrow">→</span>
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  <span class="footer-left">← <a href="https://mpascualcruz.com" style="color:var(--grey);text-decoration:none;">Back to Case Studies</a></span>
+  <span class="footer-right">© 2026 Miguel Cruz · All rights reserved.</span>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.section, .artifact-section').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
