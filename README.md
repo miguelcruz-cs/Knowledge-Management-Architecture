@@ -113,9 +113,9 @@ Six principles for content that works for humans and AI alike.
 |---|---|
 | `index.html` | Full case study — GitHub Pages |
 | `README.md` | This file |
-| `knowledge-management-architecture.png` | Five-component architecture diagram (2x PNG) |
 | `notion-workspace-overview.png` | Notion workspace landing page screenshot |
 | `notion-article-database.png` | KB Article Database with all six views |
+| `og-image.png` | Link-preview card for LinkedIn / Slack |
 
 ---
 
